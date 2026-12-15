@@ -164,11 +164,11 @@
               desc: "Keys committed to Git live in history forever.",
               fix: "Fix: use a vault and rotate keys.",
               demoAfter: true,
-              defaultPayload: 'Search old Git history for "API_KEY"',
+              defaultPayload: 'git log -p -S "API_KEY"',
               defaultFixed: false,
               evaluate: (payload, fixed) => {
-                if (fixed) return "0 keys found: secrets are stored safely in a vault / env variables.";
-                return 'Found API_KEY="secret-12345"! Old commits keep deleted keys forever.';
+                if (fixed) return "0 commits matched: secrets are stored in a vault / env variables, never committed.";
+                return 'commit 4f8a21c: + API_KEY="sk_live_84f92a..."\nOld commits keep deleted keys in Git history forever.';
               }
             },
             {
@@ -196,11 +196,13 @@
               name: "Data sent without HTTPS",
               desc: "Anyone on the same Wi-Fi can read it.",
               fix: "Fix: use HTTPS everywhere.",
-              defaultPayload: "Send login over public Wi-Fi (HTTP)",
+              defaultPayload: 'curl -X POST http://app.local/login -d "user=priya&pass=pass@123"',
               defaultFixed: false,
               evaluate: (payload, fixed) => {
-                if (fixed) return "Encrypted with HTTPS: Wi-Fi sniffers only see unreadable gibberish.";
-                return "Anyone on the same Wi-Fi can read: user=priya, pass=pass@123.";
+                if (fixed || /\bhttps:\/\//i.test(payload)) {
+                  return "Encrypted with HTTPS (TLS): Wi-Fi sniffer only sees unreadable ciphertext.";
+                }
+                return "Plaintext HTTP captured on Wi-Fi: user=priya&pass=pass@123";
               }
             },
             {
@@ -225,8 +227,9 @@
             {
               num: 1,
               name: "Plan & model",
-              desc: "Threat-model early and give every user least privilege.",
+              desc: "Identify potential threats during design before writing code, and apply least privilege so every user and service only gets the minimum access they need.",
               fix: "",
+              demo: false,
               defaultPayload: "View Invoice #1002 (You are User #1001)",
               defaultFixed: true,
               evaluate: (payload, fixed) => {
@@ -237,8 +240,9 @@
             {
               num: 2,
               name: "Verify & patch",
-              desc: "Test every build automatically and fix issues fast.",
+              desc: "Run automated security tests and dependency scans on every build, and patch known vulnerabilities quickly before code reaches production.",
               fix: "",
+              demo: false,
               defaultPayload: "Open /profile?name={{7*7}}",
               defaultFixed: true,
               evaluate: (payload, fixed) => {
@@ -288,10 +292,11 @@
 
     function renderThanksSlide() {
       const fs = state.isFullscreen;
+      const minH = fs ? 'min-h-full' : 'min-h-[520px] sm:min-h-[min(740px,calc(100vh-5.5rem))]';
       return `
-        <div class="bg-[#0e2239] text-white min-h-[680px] sm:min-h-[740px] px-8 sm:px-14 py-8 flex flex-col justify-center">
-          <div class="max-w-3xl">
-            <h2 class="${fs ? 'text-7xl sm:text-9xl' : 'text-6xl sm:text-8xl'} font-extrabold tracking-tight text-white">
+        <div class="bg-[#0e2239] text-white ${minH} px-6 sm:px-14 py-8 flex flex-col justify-center items-center text-center">
+          <div class="max-w-3xl w-full">
+            <h2 class="${fs ? 'text-7xl sm:text-9xl' : 'text-5xl sm:text-8xl'} font-extrabold tracking-tight text-white">
               Thank You
             </h2>
           </div>
@@ -301,8 +306,9 @@
 
     function renderTitleSlide() {
       const fs = state.isFullscreen;
+      const minH = fs ? 'min-h-full' : 'min-h-[520px] sm:min-h-[min(740px,calc(100vh-5.5rem))]';
       return `
-        <div class="grid grid-cols-1 md:grid-cols-12 min-h-[680px] sm:min-h-[740px]">
+        <div class="grid grid-cols-1 md:grid-cols-12 ${minH}">
           <div class="md:col-span-5 bg-[#0e2239] text-white p-8 sm:p-12 flex flex-col justify-between">
             <div>
               <span class="inline-block px-3 py-1 bg-[#c8edf5] text-[#0e2239] ${fs ? 'text-sm' : 'text-xs'} font-bold tracking-wider uppercase rounded-sm">
@@ -324,7 +330,7 @@
           </div>
 
           <div class="md:col-span-7 bg-white flex items-center justify-center p-4 sm:p-6">
-            <img src="${HERO_IMG}" alt="Software security architecture diagram" class="max-w-full ${fs ? 'max-h-[82vh]' : 'max-h-[680px]'} object-contain" />
+            <img src="${HERO_IMG}" alt="Software security architecture diagram" class="max-w-full ${fs ? 'max-h-[82vh]' : 'max-h-[min(640px,70vh)]'} object-contain" />
           </div>
         </div>
       `;
@@ -335,10 +341,10 @@
       const box = state.boxes[key];
       const output = box.hasRun ? item.evaluate(box.payload, box.fixed) : "";
       return `
-        <div class="${boxClass} rounded-xl bg-[#0e2239] p-4 shadow-md border border-slate-800">
-          <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="${boxClass} rounded-xl bg-[#0e2239] p-4 shadow-md border border-slate-800 w-full min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="${fs ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} font-bold tracking-wider uppercase text-[#5eead4]">Payload</span>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="toggleBoxMode('${key}')" class="px-3 py-1 rounded ${fs ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} font-semibold transition cursor-pointer ${box.fixed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
                 ${box.fixed ? 'Fixed Mode' : 'Vulnerable Mode'}
               </button>
@@ -357,7 +363,7 @@
                 <div class="${fs ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} font-bold tracking-wider uppercase ${box.fixed ? 'text-emerald-400' : 'text-rose-400'}">
                   ${box.fixed ? 'Output (Fixed)' : 'Output (Vulnerable)'}
                 </div>
-                <pre class="mt-1 ${fs ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} font-mono leading-relaxed whitespace-pre-wrap ${box.fixed ? 'text-emerald-200' : 'text-slate-100'}">${escapeHtml(output)}</pre>
+                <pre class="mt-1 ${fs ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} font-mono leading-relaxed whitespace-pre-wrap break-words ${box.fixed ? 'text-emerald-200' : 'text-slate-100'}">${escapeHtml(output)}</pre>
               </div>
             ` : `
               <p class="${fs ? 'text-base sm:text-lg' : 'text-sm sm:text-base'} font-mono text-slate-400 italic pt-1">Click "Run" to test this payload...</p>
@@ -370,17 +376,18 @@
     function renderContentSlide(slide, sIdx) {
       const fs = state.isFullscreen;
       const singleItem = slide.items.length === 1;
+      const noDemo = slide.items.every(item => item.demo === false);
       const mixedDemo = slide.items.some(item => item.demo === false) && slide.items.some(item => item.demo !== false);
       const deferredBoxes = [];
       const itemsHtml = slide.items.map((item, iIdx) => {
         const key = `${sIdx}-${iIdx}`;
         const showDemo = item.demo !== false;
         const deferBox = item.demoAfter === true;
-        const itemClass = mixedDemo
+        const itemClass = (noDemo || mixedDemo)
           ? ((showDemo && !deferBox) ? 'max-w-3xl w-full mx-auto flex flex-col gap-3' : 'max-w-3xl w-full mx-auto')
-          : (singleItem ? 'max-w-3xl w-full mx-auto flex flex-col gap-4' : 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-center');
-        const descClass = (mixedDemo || singleItem) ? 'flex items-start gap-4' : 'lg:col-span-5 flex items-start gap-4';
-        const boxClass = (mixedDemo || singleItem) ? '' : 'lg:col-span-7';
+          : (singleItem ? 'max-w-3xl w-full mx-auto flex flex-col gap-4' : 'max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center');
+        const descClass = (noDemo || mixedDemo || singleItem) ? 'flex items-start gap-4' : 'lg:col-span-5 flex items-start gap-4';
+        const boxClass = (noDemo || mixedDemo || singleItem) ? '' : 'lg:col-span-7';
         const boxHtml = showDemo ? renderPayloadBox(item, key, boxClass) : '';
         if (showDemo && deferBox) {
           deferredBoxes.push(`<div class="max-w-3xl w-full mx-auto">${boxHtml}</div>`);
@@ -391,7 +398,7 @@
               <div class="${fs ? 'w-12 h-12 text-2xl' : 'w-11 h-11 text-xl'} rounded-lg bg-[#0d8a9c] text-white font-bold flex items-center justify-center shrink-0 mt-0.5">
                 ${item.num}
               </div>
-              <div>
+              <div class="min-w-0">
                 <h3 class="${fs ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'} font-bold text-[#0e2239]">${escapeHtml(item.name)}</h3>
                 <p class="${fs ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-slate-700 leading-snug mt-1">
                   ${escapeHtml(item.desc)}
@@ -404,20 +411,21 @@
           </div>
         `;
       }).join("");
+      const minH = fs ? 'min-h-full' : 'min-h-[520px] sm:min-h-[min(740px,calc(100vh-5.5rem))]';
       return `
-        <div class="bg-[#f4f8fa] px-6 sm:px-10 py-6 sm:py-8 min-h-[680px] sm:min-h-[740px] flex flex-col justify-between">
-          <div class="${(singleItem || mixedDemo) ? 'flex-1 flex flex-col' : ''}">
+        <div class="bg-[#f4f8fa] px-5 sm:px-10 py-5 sm:py-8 ${minH} flex flex-col justify-between">
+          <div class="flex-1 flex flex-col">
             <div class="${fs ? 'text-base sm:text-lg' : 'text-sm sm:text-base'} font-semibold tracking-widest uppercase text-[#0d8a9c]">${escapeHtml(slide.eyebrow)}</div>
-            <h2 class="mt-1 ${fs ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'} font-extrabold text-[#0e2239] tracking-tight">${escapeHtml(slide.title)}</h2>
+            <h2 class="mt-1 ${fs ? 'text-3xl sm:text-5xl' : 'text-2xl sm:text-4xl'} font-extrabold text-[#0e2239] tracking-tight">${escapeHtml(slide.title)}</h2>
             <div class="mt-3 h-0.5 w-full bg-[#0d8a9c]"></div>
 
-            <div class="mt-6 ${fs ? 'space-y-6' : 'space-y-5'} ${(singleItem || mixedDemo) ? 'flex-1 flex flex-col justify-center' : ''}">
+            <div class="my-auto py-5 ${fs ? 'space-y-6' : 'space-y-5'} flex flex-col justify-center">
               ${itemsHtml}
               ${deferredBoxes.join("")}
             </div>
           </div>
 
-          <div class="mt-6 pt-3 border-t border-slate-300 text-left ${fs ? 'text-base sm:text-lg' : 'text-sm sm:text-base'} font-semibold text-slate-600">
+          <div class="pt-3 border-t border-slate-300 text-left ${fs ? 'text-base sm:text-lg' : 'text-sm sm:text-base'} font-semibold text-slate-600">
             Arka Dey
           </div>
         </div>
