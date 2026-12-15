@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,37 +9,63 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #0b1623;
       color: #0e2239;
     }
-    code, pre, input.font-mono, .font-mono {
+
+    code,
+    pre,
+    input.font-mono,
+    .font-mono {
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
+
     .slide-enter {
       animation: slideIn 0.2s ease-out;
     }
+
     @keyframes slideIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     @keyframes popIn {
-      from { opacity: 0; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(3px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     .output-pop {
       animation: popIn 0.18s ease-out;
     }
   </style>
 </head>
+
 <body class="min-h-screen flex flex-col bg-[#0b1623] text-slate-900 antialiased">
 
   <!-- Main Presentation Viewport -->
   <main id="main-stage" class="flex-1 flex items-center justify-center p-2 sm:p-5">
-    <div id="slide-frame" class="w-full max-w-[88rem] rounded-xl overflow-hidden shadow-2xl border border-slate-800 bg-[#f4f8fa] slide-enter">
+    <div id="slide-frame"
+      class="w-full max-w-[88rem] rounded-xl overflow-hidden shadow-2xl border border-slate-800 bg-[#f4f8fa] slide-enter">
       <!-- Slide content rendered here -->
     </div>
   </main>
@@ -47,11 +74,13 @@
   <footer id="control-bar" class="border-t border-slate-800 bg-[#0e2239] text-slate-200">
     <div class="max-w-[88rem] mx-auto px-4 h-12 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2">
-        <button id="btn-prev" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 disabled:opacity-35 disabled:cursor-not-allowed transition">
+        <button id="btn-prev" type="button"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 disabled:opacity-35 disabled:cursor-not-allowed transition">
           <i data-lucide="chevron-left" class="w-4 h-4"></i>
           <span>Prev</span>
         </button>
-        <button id="btn-next" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0d8a9c] hover:bg-[#109eb3] text-white disabled:opacity-35 disabled:cursor-not-allowed transition">
+        <button id="btn-next" type="button"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0d8a9c] hover:bg-[#109eb3] text-white disabled:opacity-35 disabled:cursor-not-allowed transition">
           <span>Next</span>
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
@@ -63,11 +92,15 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="btn-reset" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" title="Reset all demos">
+        <button id="btn-reset" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition"
+          title="Reset all demos">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Reset</span>
         </button>
-        <button id="btn-fullscreen" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" title="Fullscreen">
+        <button id="btn-fullscreen" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition"
+          title="Fullscreen">
           <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
         </button>
       </div>
@@ -198,6 +231,8 @@
               fix: "Fix: use HTTPS everywhere.",
               defaultPayload: 'curl -X POST http://app.local/login -d "user=priya&pass=pass@123"',
               defaultFixed: false,
+              transformPayload: (payload, fixed) =>
+                payload.replace(/https?:\/\//i, fixed ? "https://" : "http://"),
               evaluate: (payload, fixed) => {
                 if (fixed || /\bhttps:\/\//i.test(payload)) {
                   return "Encrypted with HTTPS (TLS): Wi-Fi sniffer only sees unreadable ciphertext.";
@@ -402,8 +437,8 @@
                 <h3 class="${fs ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'} font-bold text-[#0e2239]">${escapeHtml(item.name)}</h3>
                 <p class="${fs ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-slate-700 leading-snug mt-1">
                   ${escapeHtml(item.desc)}
-                  ${item.fix ? `<span class="font-semibold text-[#0d8a9c]">${escapeHtml(item.fix)}</span>` : ''}
                 </p>
+                ${item.fix ? `<p class="${fs ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} font-semibold text-[#0d8a9c] leading-snug mt-1.5">${escapeHtml(item.fix)}</p>` : ''}
               </div>
             </div>
 
@@ -461,8 +496,16 @@
     }
 
     function toggleBoxMode(key) {
-      state.boxes[key].fixed = !state.boxes[key].fixed;
-      state.boxes[key].hasRun = false;
+      const box = state.boxes[key];
+      const inputEl = document.getElementById("input-" + key);
+      if (inputEl) box.payload = inputEl.value;
+      box.fixed = !box.fixed;
+      box.hasRun = false;
+      const [sIdx, iIdx] = key.split("-").map(Number);
+      const item = slides[sIdx]?.items?.[iIdx];
+      if (item && typeof item.transformPayload === "function") {
+        box.payload = item.transformPayload(box.payload, box.fixed);
+      }
       render();
     }
 
@@ -512,12 +555,12 @@
         const el = document.documentElement;
         const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
         if (req) {
-          try { Promise.resolve(req.call(el)).catch(() => {}); } catch (e) {}
+          try { Promise.resolve(req.call(el)).catch(() => { }); } catch (e) { }
         }
       } else if (document.fullscreenElement || document.webkitFullscreenElement) {
         const exit = document.exitFullscreen || document.webkitExitFullscreen;
         if (exit) {
-          try { Promise.resolve(exit.call(document)).catch(() => {}); } catch (e) {}
+          try { Promise.resolve(exit.call(document)).catch(() => { }); } catch (e) { }
         }
       }
     });
@@ -545,4 +588,5 @@
     render();
   </script>
 </body>
+
 </html>
